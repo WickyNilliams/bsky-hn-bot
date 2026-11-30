@@ -63,14 +63,13 @@ env:
   MAX_STORY_AGE_HOURS: 12     # Skip stories older than 12 hours
   POST_INTERVAL_MINUTES: 15   # Spacing between posts
   MAX_RUN_MINUTES: 330        # How long each run keeps drip-feeding
-  DRY_RUN: false              # Set to true for testing
 ```
 
 ### 5. Enable and Test
 
 - Push your changes to activate the workflow
 - Go to **Actions** tab to monitor runs
-- Use **Run workflow** button for manual testing
+- Use **Run workflow** button for manual testing; tick **Dry run** for a single pass that doesn't post
 
 ## Local Development
 

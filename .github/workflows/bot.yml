@@ -9,10 +9,16 @@ on:
 
   # Allow manual triggering for testing
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (single pass, no posting)'
+        type: boolean
+        default: false
 
 # Only one run at a time; a newly triggered run waits for the current one
 concurrency:
-  group: hn-bluesky-bot
+  # Dry runs get their own group so they don't queue behind a live run
+  group: hn-bluesky-bot-${{ inputs.dry_run == true && 'dry' || 'live' }}
   cancel-in-progress: false
 
 # Required for committing state changes
@@ -24,7 +30,8 @@ env:
   MAX_STORY_AGE_HOURS: 12
   POST_INTERVAL_MINUTES: 15
   MAX_RUN_MINUTES: 330
-  DRY_RUN: false
+  # inputs are empty on scheduled runs, so this is false unless ticked
+  DRY_RUN: ${{ inputs.dry_run == true }}
   COMMIT_STATE: true
 
 jobs:
