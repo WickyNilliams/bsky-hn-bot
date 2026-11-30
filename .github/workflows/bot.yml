@@ -2,11 +2,18 @@ name: HN to Bluesky Bot
 
 on:
   schedule:
-    # Run every 15 minutes
-    - cron: '*/15 * * * *'
-  
+    # GitHub's scheduler is best-effort and drops many runs, so each run
+    # drip-feeds for several hours and runs queue behind each other.
+    # Odd minute to avoid the top-of-hour congestion.
+    - cron: '17 * * * *'
+
   # Allow manual triggering for testing
   workflow_dispatch:
+
+# Only one run at a time; a newly triggered run waits for the current one
+concurrency:
+  group: hn-bluesky-bot
+  cancel-in-progress: false
 
 # Required for committing state changes
 permissions:
@@ -14,40 +21,36 @@ permissions:
 
 env:
   MIN_SCORE: 100
-  MAX_STORY_AGE_HOURS: 48
+  MAX_STORY_AGE_HOURS: 12
+  POST_INTERVAL_MINUTES: 15
+  MAX_RUN_MINUTES: 330
   DRY_RUN: false
+  COMMIT_STATE: true
 
 jobs:
   run-bot:
     runs-on: ubuntu-latest
-    
+    timeout-minutes: 345
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
-      
+
     - name: Setup Node.js
       uses: actions/setup-node@v4
       with:
         node-version: '22'
-        
+
     - name: Install dependencies
       run: npm install
-      
+
+    - name: Configure git
+      run: |
+        git config user.name "HN Bot"
+        git config user.email "action@github.com"
+
     - name: Run HN to Bluesky bot
       env:
         BLUESKY_USERNAME: ${{ secrets.BLUESKY_USERNAME }}
         BLUESKY_PASSWORD: ${{ secrets.BLUESKY_PASSWORD }}
       run: node --experimental-strip-types bot.ts last-processed.json
-      
-    - name: Commit state changes
-      if: success()
-      run: |
-        git config user.name "HN Bot"
-        git config user.email "action@github.com"
-        git add last-processed.json
-        if git diff --staged --quiet; then
-          echo "No state changes to commit"
-        else
-          git commit -m "Update last processed story ID"
-          git push
-        fi
