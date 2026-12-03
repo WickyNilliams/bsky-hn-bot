@@ -51,16 +51,6 @@ npx wrangler secret put BLUESKY_PASSWORD
 npm run deploy
 ```
 
-### Migrating from the GitHub Actions version
-
-The old workflow must be stopped first or both will post.
-
-1. On GitHub, **Actions → HN to Bluesky Bot → ⋯ → Disable workflow**, and cancel any in-progress run
-2. `git pull` so `last-processed.json` is current
-3. Seed KV with it: `npx wrangler kv key put --remote --binding=STATE state --path=last-processed.json`
-4. `npm run deploy`
-5. Delete `last-processed.json` once the worker is posting
-
 ## Configuration
 
 Set in `vars` in `wrangler.jsonc`:
