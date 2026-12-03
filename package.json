@@ -1,29 +1,25 @@
 {
   "name": "hn-bluesky-bot",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "A bot that posts high-scoring Hacker News stories to Bluesky",
-  "main": "bot.ts",
+  "description": "A Cloudflare Worker that posts high-scoring Hacker News stories to Bluesky",
   "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/*.test.ts"
+  },
+  "keywords": ["hackernews", "bluesky", "bot", "cloudflare-workers"],
+  "author": "Nick Williams",
+  "license": "MIT",
   "engines": {
     "node": ">=22.6.0"
   },
-  "scripts": {
-    "start": "node --experimental-strip-types bot.ts",
-    "dev": "DRY_RUN=true node --experimental-strip-types bot.ts",
-    "test": "node --experimental-strip-types bot.ts test-state.json"
-  },
-  "keywords": [
-    "hackernews",
-    "bluesky",
-    "bot",
-    "rss",
-    "automation"
-  ],
-  "author": "Nick Williams",
-  "license": "MIT",
-  "dependencies": {
-    "@atproto/api": "^0.13.0"
-  },
-  "devDependencies": {}
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261202.1",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.50.0"
+  }
 }

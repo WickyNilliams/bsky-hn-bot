@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bsky-hn-bot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Cron-only worker: no public HTTP endpoint
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "STATE",
+      // Replace with the id printed by `npx wrangler kv namespace create STATE`
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+    }
+  ],
+  "vars": {
+    "MIN_SCORE": "100",
+    "MAX_STORY_AGE_HOURS": "12",
+    // Minimum spacing between posts; should match the cron interval
+    "POST_INTERVAL_MINUTES": "15",
+    "DRY_RUN": "false",
+    "BLUESKY_SERVICE": "https://bsky.social"
+  },
+  // Secrets (set with `npx wrangler secret put`): BLUESKY_USERNAME, BLUESKY_PASSWORD
+  "observability": {
+    "enabled": true
+  }
+}
